@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Reader Home{% endblock %}
+
+{% block fab %}
+<a href="{{ url_for('student.catalog', available_only=1) }}" class="contextual-fab d-none d-md-inline-flex magnetic">
+  <i class="bi bi-book-half"></i>
+  <span>Browse Books</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Personalized Reader Hero -->
+<section class="editorial-hero section-gap">
+  <div class="row align-items-center g-4 position-relative" style="z-index: 2;">
+    <div class="col-lg-8">
+      <div class="hero-eyebrow mb-3" data-scramble>
+        <i class="bi bi-bookmark-star-fill"></i> READER PORTAL &bull; {{ user.registrationNo }}
+      </div>
+      <h1 class="hero-title mb-3">
+        <span class="masked-line"><span>Welcome back,</span></span>
+        <span class="masked-line delay-1"><span><em>{{ user.name.split()[0] }}</em>.</span></span>
+      </h1>
+      <p class="mb-4" style="max-width: 520px; color: rgba(240, 230, 218, 0.86); font-size: 1rem; line-height: 1.65;">
+        Check real-time copy availability across {{ stats.totalCatalog }} titles, borrow books in one click, and keep track of your upcoming return dates.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('student.catalog', available_only=1) }}" class="btn btn-tangerine magnetic">
+          <i class="bi bi-search"></i> Browse Available Books
+        </a>
+        <a href="{{ url_for('student.loans') }}" class="btn btn-oat-outline magnetic" style="background: rgba(240, 230, 218, 0.14); color: var(--oat); border-color: rgba(240, 230, 218, 0.35);">
+          <i class="bi bi-clock-history"></i> My Loans ({{ stats.activeLoans }})
+        </a>
+      </div>
+    </div>
+
+    <!-- Reader Pass Summary Card -->
+    <div class="col-lg-4 d-none d-lg-block">
+      <div class="p-4 rounded-4" style="background: rgba(250, 245, 238, 0.12); border: 1px solid rgba(249, 167, 59, 0.42);">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="small fw-bold text-uppercase" style="letter-spacing: 0.1em; color: var(--tangerine);">Active Reader Pass</span>
+          <i class="bi bi-person-vcard fs-4" style="color: var(--oat);"></i>
+        </div>
+        <h4 class="font-display fw-bold mb-1 text-white">{{ user.name }}</h4>
+        <div class="font-mono small mb-3" style="color: rgba(240, 230, 218, 0.8);">{{ user.registrationNo }}</div>
+        <div class="pt-3 border-top d-flex justify-content-between small" style="border-color: rgba(240, 230, 218, 0.2) !important;">
+          <span style="color: rgba(240, 230, 218, 0.78);">{{ user.department or 'Library Member' }}</span>
+          <a href="{{ url_for('auth.profile') }}" class="fw-bold text-decoration-none" style="color: var(--tangerine);">Edit Profile &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Bento Reader Metrics -->
+<section class="bento-grid section-gap">
+  <div class="bento-span-3">
+    <div class="spotlight-card p-4 h-100 reveal-up">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="metric-icon metric-icon-tangerine"><i class="bi bi-book-fill"></i></div>
+        <span class="badge rounded-pill badge-tangerine">Active</span>
+      </div>
+      <div class="metric-value" data-counter="{{ stats.activeLoans }}">{{ stats.activeLoans }}</div>
+      <div class="small fw-semibold mt-1" style="color: var(--ink-muted);">Currently Borrowed</div>
+    </div>
+  </div>
+
+  <div class="bento-span-3">
+    <div class="spotlight-card p-4 h-100 reveal-up">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="metric-icon metric-icon-cobalt"><i class="bi bi-alarm-fill"></i></div>
+        <span class="badge rounded-pill badge-oat">Next 5 days</span>
+      </div>
+      <div class="metric-value" data-counter="{{ stats.dueSoon }}">{{ stats.dueSoon }}</div>
+      <div class="small fw-semibold mt-1" style="color: var(--ink-muted);">Due Soon</div>
+    </div>
+  </div>
+
+  <div class="bento-span-3">
+    <div class="spotlight-card p-4 h-100 reveal-up">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="metric-icon metric-icon-cobalt"><i class="bi bi-check2-circle"></i></div>
+        <span class="badge rounded-pill badge-cobalt">Completed</span>
+      </div>
+      <div class="metric-value" data-counter="{{ stats.returnedBooks }}">{{ stats.returnedBooks }}</div>
+      <div class="small fw-semibold mt-1" style="color: var(--ink-muted);">Books Returned</div>
+    </div>
+  </div>
+
+  <div class="bento-span-3">
+    <div class="spotlight-card p-4 h-100 reveal-up">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="metric-icon metric-icon-tangerine"><i class="bi bi-collection-fill"></i></div>
+        <span class="badge rounded-pill badge-oat">of {{ stats.totalCatalog }}</span>
+      </div>
+      <div class="metric-value" data-counter="{{ stats.availableCatalog }}">{{ stats.availableCatalog }}</div>
+      <div class="small fw-semibold mt-1" style="color: var(--ink-muted);">Titles Ready to Borrow</div>
+    </div>
+  </div>
+</section>
+
+<!-- Active Loans Section -->
+<section class="spotlight-card section-gap reveal-up">
+  <div class="p-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: var(--border-warm) !important;">
+    <h4 class="font-display fw-bold mb-0">My Active Loans ({{ active_loans|length }})</h4>
+    <a href="{{ url_for('student.loans', status='all') }}" class="btn btn-sm btn-oat-outline">
+      Full Borrowing History <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="table lt-table">
+      <thead>
+        <tr>
+          <th>Book</th>
+          <th>Issued On</th>
+          <th>Due Date</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in active_loans %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ rec.book.title if rec.book else 'Unknown Book' }}</div>
+            <div class="small text-muted">{{ rec.book.author if rec.book else '' }}</div>
+          </td>
+          <td class="text-nowrap">{{ rec.issueDate | fmt_date }}</td>
+          <td class="text-nowrap">
+            {% if rec.dueDate < now %}
+              <span class="badge rounded-pill text-bg-danger">{{ rec.dueDate | fmt_date }} Overdue</span>
+            {% else %}
+              <span class="badge rounded-pill badge-tangerine">{{ rec.dueDate | fmt_date }}</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <form method="POST" action="{{ url_for('student.return_book_route', record_id=rec._id) }}" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-cobalt">
+                <i class="bi bi-box-arrow-in-left"></i> Return Book
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" class="text-center text-muted py-5">
+            You have no active loans right now.
+            <a href="{{ url_for('student.catalog', available_only=1) }}" class="fw-bold text-decoration-none ms-1" style="color: var(--cobalt);">
+              Explore available books &rarr;
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Available Now Shelf Gallery -->
+<section class="mb-2 reveal-up">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h3 class="font-display fw-bold mb-0">Ready on the Shelf</h3>
+    <a href="{{ url_for('student.catalog') }}" class="small fw-bold text-decoration-none" style="color: var(--cobalt);">
+      Browse All Availability <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+  <div class="h-gallery">
+    {% for book in featured_books %}
+    <div class="spotlight-card book-spine-card">
+      <div>
+        <div class="book-cover-accent"></div>
+        <span class="badge rounded-pill badge-oat mb-2">{{ book.category or 'General' }}</span>
+        <h6 class="font-display fw-bold mb-1">{{ book.title }}</h6>
+        <div class="small text-muted mb-2">{{ book.author }}</div>
+      </div>
+      <div class="pt-3 border-top d-flex justify-content-between align-items-center gap-2" style="border-color: var(--border-warm) !important;">
+        <span class="badge rounded-pill badge-cobalt">{{ book.availableCopies }}/{{ book.totalCopies }} avail</span>
+        <form method="POST" action="{{ url_for('student.borrow_book_route', book_id=book._id) }}">
+          <button type="submit" class="btn btn-sm btn-tangerine py-1 px-3">Borrow</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
