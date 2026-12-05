@@ -1,0 +1,115 @@
+{% extends "auth_base.html" %}
+{% block title %}Administrator Sign In{% endblock %}
+
+{% block content %}
+<div class="auth-shell auth-shell-admin spotlight-card w-100">
+  <div class="row g-0 align-items-stretch">
+    <!-- Left: Large Custom Admin Editorial Illustration -->
+    <div class="col-lg-6 auth-visual-pane auth-visual-admin">
+      <div class="auth-illustration-wrap">
+        <img
+          src="{{ url_for('static', filename='img/auth-admin-login.jpg') }}"
+          alt="LibraTrack administrator vaulted library control console"
+          class="auth-illustration-img"
+        />
+        <div class="auth-visual-caption">
+          <span class="badge rounded-pill mb-2" style="background: var(--tangerine); color: var(--cobalt-dark);">
+            <i class="bi bi-shield-check me-1"></i>Protected Console
+          </span>
+          <h3 class="font-display fw-bold mb-1 text-white">Top-Level Library Control.</h3>
+          <p class="small mb-0" style="color: rgba(240, 230, 218, 0.85);">
+            Manage catalog inventory, subject shelves, member records, circulation, and live reading insights.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Admin Sign-In Form -->
+    <div class="col-lg-6 p-4 p-md-5 d-flex flex-column justify-content-center">
+      <div class="mb-4">
+        <div class="small fw-bold text-uppercase mb-1" style="letter-spacing: 0.08em; color: var(--cobalt);">
+          Administrator Authentication
+        </div>
+        <h1 class="font-display fw-bold mb-1">Admin Console</h1>
+        <p class="small mb-0" style="color: var(--ink-muted);">
+          Authorized librarians only. Sign in with your administrator credentials.
+        </p>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.admin_login', next=request.args.get('next')) }}" class="d-flex flex-column gap-3">
+        <div class="form-floating">
+          <input
+            type="email"
+            name="email"
+            id="adminEmail"
+            class="form-control"
+            placeholder="admin@libratrack.io"
+            required
+            autofocus
+          />
+          <label for="adminEmail"><i class="bi bi-envelope me-1"></i>Administrator Email</label>
+        </div>
+
+        <div class="position-relative">
+          <div class="form-floating">
+            <input
+              type="password"
+              name="password"
+              id="adminPassword"
+              class="form-control pe-5"
+              placeholder="Password"
+              required
+            />
+            <label for="adminPassword"><i class="bi bi-shield-lock me-1"></i>Password</label>
+          </div>
+          <button
+            type="button"
+            class="pw-toggle-btn"
+            data-toggle-pw="adminPassword"
+            aria-label="Toggle password visibility"
+          >
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+          <label class="neo-switch">
+            <input type="checkbox" name="remember" value="1" checked />
+            <span class="neo-track"><span class="neo-thumb"></span></span>
+            <span class="small fw-semibold">Remember this session</span>
+          </label>
+          <button
+            type="button"
+            class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold"
+            style="color: var(--cobalt);"
+            id="fillDemoAdminBtn"
+          >
+            Use demo admin
+          </button>
+        </div>
+
+        <button type="submit" class="btn btn-cobalt w-100 py-2 mt-1">
+          <i class="bi bi-shield-lock-fill"></i> Enter Admin Console
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center small" style="border-color: var(--border-warm) !important; color: var(--ink-muted);">
+        <span>Looking to borrow books?</span>
+        <a href="{{ url_for('auth.login') }}" class="fw-bold text-decoration-none" style="color: var(--cobalt);">
+          Switch to Reader Portal <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("fillDemoAdminBtn")?.addEventListener("click", () => {
+    document.getElementById("adminEmail").value = "admin@libratrack.io";
+    document.getElementById("adminPassword").value = "Admin@123";
+    if (window.showToast) window.showToast("Filled default administrator credentials.");
+  });
+</script>
+{% endblock %}

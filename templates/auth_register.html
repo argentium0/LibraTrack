@@ -1,0 +1,242 @@
+{% extends "auth_base.html" %}
+{% block title %}Create Reader Account{% endblock %}
+
+{% block content %}
+<div class="auth-shell spotlight-card w-100">
+  <div class="row g-0 align-items-stretch">
+    <!-- Left: Large Bespoke Illustration + Interactive Live Digital Library Pass -->
+    <div class="col-lg-5 auth-visual-pane">
+      <div class="auth-illustration-wrap">
+        <img
+          src="{{ url_for('static', filename='img/auth-student-register.jpg') }}"
+          alt="LibraTrack smart student membership pass illustration"
+          class="auth-illustration-img"
+        />
+        <div class="auth-visual-caption">
+          <!-- Interactive Live Reader Pass Preview -->
+          <div class="live-pass-card mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-uppercase" style="letter-spacing: 0.1em; color: var(--tangerine);">LibraTrack Pass</span>
+              <i class="bi bi-upc-scan" style="color: var(--oat);"></i>
+            </div>
+            <div id="livePassName" class="font-display fw-bold fs-5 text-white">Your Name Here</div>
+            <div class="d-flex justify-content-between align-items-center mt-2 small font-mono" style="color: rgba(240, 230, 218, 0.8);">
+              <span id="livePassId">ID-0000</span>
+              <span id="livePassDept">Department</span>
+            </div>
+          </div>
+          <p class="small mb-0" style="color: rgba(240, 230, 218, 0.85);">
+            Instant access to real-time book availability, self-borrowing, and personal reading history.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Interactive Registration Form -->
+    <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-center">
+      <div class="mb-4">
+        <div class="small fw-bold text-uppercase mb-1" style="letter-spacing: 0.08em; color: var(--cobalt);">
+          New Borrower Membership
+        </div>
+        <h1 class="font-display fw-bold mb-1">Create Your Account</h1>
+        <p class="small mb-0" style="color: var(--ink-muted);">
+          Fill in your details below — watch your digital library pass preview live as you type.
+        </p>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.register') }}" class="d-flex flex-column gap-3">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input
+                type="text"
+                name="name"
+                id="regName"
+                class="form-control"
+                placeholder="Full Name"
+                value="{{ form_data.get('name', '') }}"
+                required
+              />
+              <label for="regName">Full Name</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input
+                type="text"
+                name="registrationNo"
+                id="regId"
+                class="form-control"
+                placeholder="Member ID"
+                value="{{ form_data.get('registrationNo', '') }}"
+                required
+              />
+              <label for="regId">Student / Member ID</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-floating">
+          <input
+            type="email"
+            name="email"
+            id="regEmail"
+            class="form-control"
+            placeholder="Email Address"
+            value="{{ form_data.get('email', '') }}"
+            required
+          />
+          <label for="regEmail">Email Address</label>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input
+                type="text"
+                name="department"
+                id="regDept"
+                class="form-control"
+                placeholder="Department"
+                value="{{ form_data.get('department', '') }}"
+              />
+              <label for="regDept">Department</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input
+                type="text"
+                name="phone"
+                id="regPhone"
+                class="form-control"
+                placeholder="Phone Number"
+                value="{{ form_data.get('phone', '') }}"
+              />
+              <label for="regPhone">Phone Number</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6 position-relative">
+            <div class="form-floating">
+              <input
+                type="password"
+                name="password"
+                id="regPassword"
+                class="form-control pe-5"
+                placeholder="Password"
+                minlength="8"
+                required
+              />
+              <label for="regPassword">Password</label>
+            </div>
+            <button type="button" class="pw-toggle-btn" data-toggle-pw="regPassword" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <div class="col-md-6 position-relative">
+            <div class="form-floating">
+              <input
+                type="password"
+                name="confirmPassword"
+                id="regConfirm"
+                class="form-control pe-5"
+                placeholder="Confirm Password"
+                minlength="8"
+                required
+              />
+              <label for="regConfirm">Confirm Password</label>
+            </div>
+            <button type="button" class="pw-toggle-btn" data-toggle-pw="regConfirm" aria-label="Show confirm password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Password Strength Meter -->
+        <div class="p-3 rounded-4" style="background: rgba(23, 57, 192, 0.04); border: 1px solid var(--border-soft);">
+          <div class="d-flex justify-content-between align-items-center small mb-2">
+            <span class="fw-semibold text-muted">Password Strength</span>
+            <span id="pwStrengthLabel" class="fw-bold" style="color: var(--ink-muted);">Enter a password</span>
+          </div>
+          <div class="bar-track mb-2">
+            <div id="pwStrengthBar" class="bar-fill-tangerine" style="width: 0%;"></div>
+          </div>
+          <div class="d-flex flex-wrap gap-3 small text-muted" style="font-size: 0.76rem;">
+            <span id="ruleLen"><i class="bi bi-circle me-1"></i>8+ characters</span>
+            <span id="ruleAlpha"><i class="bi bi-circle me-1"></i>Letters</span>
+            <span id="ruleNum"><i class="bi bi-circle me-1"></i>Numbers</span>
+            <span id="ruleMatch"><i class="bi bi-circle me-1"></i>Matches</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-cobalt w-100 py-2 mt-1">
+          Create Reader Account <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top text-center small" style="border-color: var(--border-warm) !important; color: var(--ink-muted);">
+        Already have an account?
+        <a href="{{ url_for('auth.login') }}" class="fw-bold text-decoration-none" style="color: var(--cobalt);">
+          Sign in here
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Live Digital Reader Pass updater
+  const syncPass = () => {
+    const n = document.getElementById("regName")?.value.trim();
+    const id = document.getElementById("regId")?.value.trim().toUpperCase();
+    const d = document.getElementById("regDept")?.value.trim();
+    document.getElementById("livePassName").textContent = n || "Your Name Here";
+    document.getElementById("livePassId").textContent = id || "ID-0000";
+    document.getElementById("livePassDept").textContent = d || "Department";
+  };
+  ["regName", "regId", "regDept"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", syncPass);
+  });
+  syncPass();
+
+  // Live Password Strength Meter
+  const pw = document.getElementById("regPassword");
+  const cf = document.getElementById("regConfirm");
+  const updateStrength = () => {
+    const v = pw.value || "";
+    const hasLen = v.length >= 8;
+    const hasAlpha = /[A-Za-z]/.test(v);
+    const hasNum = /\d/.test(v);
+    const hasSym = /[^A-Za-z0-9]/.test(v);
+    const matches = v.length > 0 && v === (cf.value || "");
+
+    const setRule = (elId, ok) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.style.color = ok ? "var(--cobalt)" : "";
+      el.style.fontWeight = ok ? "700" : "";
+      el.querySelector("i").className = ok ? "bi bi-check-circle-fill me-1" : "bi bi-circle me-1";
+    };
+    setRule("ruleLen", hasLen);
+    setRule("ruleAlpha", hasAlpha);
+    setRule("ruleNum", hasNum);
+    setRule("ruleMatch", matches);
+
+    let score = (hasLen ? 30 : 0) + (hasAlpha ? 25 : 0) + (hasNum ? 25 : 0) + (hasSym ? 20 : 0);
+    const bar = document.getElementById("pwStrengthBar");
+    const lbl = document.getElementById("pwStrengthLabel");
+    bar.style.width = score + "%";
+    if (!v) { lbl.textContent = "Enter a password"; lbl.style.color = "var(--ink-muted)"; }
+    else if (score < 55) { lbl.textContent = "Weak"; lbl.style.color = "#dc3545"; }
+    else if (score < 85) { lbl.textContent = "Good"; lbl.style.color = "var(--tangerine-deep)"; }
+    else { lbl.textContent = "Strong"; lbl.style.color = "var(--cobalt)"; }
+  };
+  pw?.addEventListener("input", updateStrength);
+  cf?.addEventListener("input", updateStrength);
+</script>
+{% endblock %}

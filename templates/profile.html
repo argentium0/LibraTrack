@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; Settings{% endblock %}
+
+{% block fab %}{% endblock %}
+
+{% block content %}
+<div class="page-header-block d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <h1 class="font-display fw-bold mb-1">Profile &amp; Settings</h1>
+    <p class="mb-0" style="color: var(--ink-muted);">
+      Manage your personal account information, reading profile, and password security.
+    </p>
+  </div>
+  <form method="POST" action="{{ url_for('auth.logout') }}">
+    <button type="submit" class="btn btn-oat-outline">
+      <i class="bi bi-box-arrow-right"></i> Sign Out
+    </button>
+  </form>
+</div>
+
+<div class="row g-4">
+  <!-- Left: Sticky Identity Summary Card -->
+  <div class="col-lg-4">
+    <div class="sticky-panel spotlight-card p-4">
+      {% set parts = user.name.split() %}
+      {% set initials = (parts[0][0] ~ (parts[1][0] if parts|length > 1 else '')) | upper %}
+      <div class="text-center pb-4 mb-4 border-bottom" style="border-color: var(--border-warm) !important;">
+        <div class="avatar-mono mx-auto mb-3" style="width: 78px; height: 78px; font-size: 1.75rem; border-radius: 22px;">
+          {{ initials }}
+        </div>
+        <h4 class="font-display fw-bold mb-1">{{ user.name }}</h4>
+        <div class="small text-muted mb-2">{{ user.email }}</div>
+        {% if user.role == 'admin' %}
+          <span class="badge rounded-pill badge-cobalt px-3 py-2">
+            <i class="bi bi-shield-check me-1"></i>{{ user.title or 'Library Administrator' }}
+          </span>
+        {% else %}
+          <span class="badge rounded-pill badge-tangerine px-3 py-2">
+            <i class="bi bi-person-badge me-1"></i>{{ user.registrationNo }}
+          </span>
+          {% if user.department %}
+            <div class="small text-muted mt-2">{{ user.department }}</div>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      {% if user.role == 'admin' and stats %}
+      <div class="d-flex flex-column gap-2 small">
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Catalog Titles</span>
+          <strong style="color: var(--cobalt);">{{ stats.totalTitles }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Registered Members</span>
+          <strong style="color: var(--cobalt);">{{ stats.totalMembers }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Active Circulation</span>
+          <strong style="color: var(--tangerine-deep);">{{ stats.currentlyIssued }}</strong>
+        </div>
+      </div>
+      {% elif loan_summary %}
+      <div class="d-flex flex-column gap-2 small">
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Currently Borrowed</span>
+          <strong style="color: var(--tangerine-deep);">{{ loan_summary.active }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Books Returned</span>
+          <strong style="color: var(--cobalt);">{{ loan_summary.returned }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Total History</span>
+          <strong>{{ loan_summary.total }}</strong>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right: Profile Details + Password Security -->
+  <div class="col-lg-8 d-flex flex-column gap-4">
+    <!-- Personal Information Form -->
+    <div class="spotlight-card p-4">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="metric-icon metric-icon-cobalt"><i class="bi bi-person-gear"></i></div>
+        <div>
+          <h4 class="font-display fw-bold mb-0">Account Information</h4>
+          <div class="small text-muted">Keep your contact and profile details up to date.</div>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.update_profile_route') }}" class="d-flex flex-column gap-3">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input type="text" name="name" id="profName" class="form-control" value="{{ user.name }}" placeholder="Full Name" required />
+              <label for="profName">Full Name</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input type="email" name="email" id="profEmail" class="form-control" value="{{ user.email }}" placeholder="Email" required />
+              <label for="profEmail">Email Address</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          {% if user.role == 'admin' %}
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input type="text" name="title" id="profTitle" class="form-control" value="{{ user.title or '' }}" placeholder="Role Title" />
+              <label for="profTitle">Role / Job Title</label>
+            </div>
+          </div>
+          {% else %}
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input type="text" name="department" id="profDept" class="form-control" value="{{ user.department or '' }}" placeholder="Department" />
+              <label for="profDept">Department</label>
+            </div>
+          </div>
+          {% endif %}
+          <div class="col-md-6">
+            <div class="form-floating">
+              <input type="text" name="phone" id="profPhone" class="form-control" value="{{ user.phone or '' }}" placeholder="Phone" />
+              <label for="profPhone">Phone Number</label>
+            </div>
+          </div>
+        </div>
+
+        {% if user.role == 'student' %}
+        <div class="form-floating">
+          <input type="text" class="form-control" value="{{ user.registrationNo }}" disabled readonly />
+          <label>Member / Registration ID (Managed by Library)</label>
+        </div>
+        {% endif %}
+
+        <div class="form-floating">
+          <textarea name="bio" id="profBio" class="form-control" style="height: 100px;" placeholder="Bio">{{ user.bio or '' }}</textarea>
+          <label for="profBio">Short Bio</label>
+        </div>
+
+        <div class="text-end">
+          <button type="submit" class="btn btn-cobalt">
+            <i class="bi bi-check2-circle"></i> Save Profile Changes
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Password & Security Form -->
+    <div class="spotlight-card p-4">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="metric-icon metric-icon-tangerine"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+          <h4 class="font-display fw-bold mb-0">Password &amp; Security</h4>
+          <div class="small text-muted">Choose a strong password with at least 8 characters, letters, and numbers.</div>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.change_password_route') }}" class="d-flex flex-column gap-3">
+        <div class="position-relative">
+          <div class="form-floating">
+            <input type="password" name="currentPassword" id="curPw" class="form-control pe-5" placeholder="Current Password" required />
+            <label for="curPw">Current Password</label>
+          </div>
+          <button type="button" class="pw-toggle-btn" data-toggle-pw="curPw" aria-label="Show current password">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6 position-relative">
+            <div class="form-floating">
+              <input type="password" name="newPassword" id="newPw" class="form-control pe-5" placeholder="New Password" minlength="8" required />
+              <label for="newPw">New Password</label>
+            </div>
+            <button type="button" class="pw-toggle-btn" data-toggle-pw="newPw" aria-label="Show new password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <div class="col-md-6 position-relative">
+            <div class="form-floating">
+              <input type="password" name="confirmPassword" id="confPw" class="form-control pe-5" placeholder="Confirm New Password" minlength="8" required />
+              <label for="confPw">Confirm New Password</label>
+            </div>
+            <button type="button" class="pw-toggle-btn" data-toggle-pw="confPw" aria-label="Show confirm password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="text-end">
+          <button type="submit" class="btn btn-tangerine">
+            <i class="bi bi-key-fill"></i> Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "auth_base.html" %}
+{% block title %}Reader Sign In{% endblock %}
+
+{% block content %}
+<div class="auth-shell spotlight-card w-100">
+  <div class="row g-0 align-items-stretch">
+    <!-- Left: Large Custom Editorial Illustration -->
+    <div class="col-lg-6 auth-visual-pane">
+      <div class="auth-illustration-wrap">
+        <img
+          src="{{ url_for('static', filename='img/auth-student-login.jpg') }}"
+          alt="Student reading inside LibraTrack modern library nook"
+          class="auth-illustration-img"
+        />
+        <div class="auth-visual-caption">
+          <span class="badge rounded-pill mb-2" style="background: var(--tangerine); color: var(--cobalt-dark);">
+            Reader Portal
+          </span>
+          <h3 class="font-display fw-bold mb-1 text-white">Your Personal Shelf Awaits.</h3>
+          <p class="small mb-0" style="color: rgba(240, 230, 218, 0.85);">
+            Check real-time copy availability, borrow titles in one click, and track due dates effortlessly.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Interactive Sign-In Form -->
+    <div class="col-lg-6 p-4 p-md-5 d-flex flex-column justify-content-center">
+      <div class="mb-4">
+        <div class="small fw-bold text-uppercase mb-1" style="letter-spacing: 0.08em; color: var(--tangerine-deep);">
+          Student &amp; Borrower Access
+        </div>
+        <h1 class="font-display fw-bold mb-1">Welcome Back</h1>
+        <p class="small mb-0" style="color: var(--ink-muted);">
+          Sign in with your email address or member ID to access the library catalog.
+        </p>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" class="d-flex flex-column gap-3">
+        <div class="form-floating">
+          <input
+            type="text"
+            name="identifier"
+            id="studentIdentifier"
+            class="form-control"
+            placeholder="Email or Member ID"
+            required
+            autofocus
+          />
+          <label for="studentIdentifier"><i class="bi bi-person me-1"></i>Email or Member ID</label>
+        </div>
+
+        <div class="position-relative">
+          <div class="form-floating">
+            <input
+              type="password"
+              name="password"
+              id="studentPassword"
+              class="form-control pe-5"
+              placeholder="Password"
+              required
+            />
+            <label for="studentPassword"><i class="bi bi-lock me-1"></i>Password</label>
+          </div>
+          <button
+            type="button"
+            class="pw-toggle-btn"
+            data-toggle-pw="studentPassword"
+            aria-label="Toggle password visibility"
+          >
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+          <label class="neo-switch">
+            <input type="checkbox" name="remember" value="1" checked />
+            <span class="neo-track"><span class="neo-thumb"></span></span>
+            <span class="small fw-semibold">Keep me signed in</span>
+          </label>
+          <button
+            type="button"
+            class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold"
+            style="color: var(--cobalt);"
+            id="fillDemoStudentBtn"
+          >
+            Use demo account
+          </button>
+        </div>
+
+        <button type="submit" class="btn btn-cobalt w-100 py-2 mt-1">
+          Sign In to Reader Portal <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small" style="border-color: var(--border-warm) !important;">
+        <span style="color: var(--ink-muted);">
+          New to LibraTrack?
+          <a href="{{ url_for('auth.register') }}" class="fw-bold text-decoration-none" style="color: var(--cobalt);">
+            Create a reader account
+          </a>
+        </span>
+        <a href="{{ url_for('auth.admin_login') }}" class="text-decoration-none fw-semibold" style="color: var(--tangerine-deep);">
+          Admin sign in <i class="bi bi-shield-lock"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("fillDemoStudentBtn")?.addEventListener("click", () => {
+    document.getElementById("studentIdentifier").value = "abdul.ahad@cuiatd.edu.pk";
+    document.getElementById("studentPassword").value = "Student@123";
+    if (window.showToast) window.showToast("Filled sample reader credentials.");
+  });
+</script>
+{% endblock %}
