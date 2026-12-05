@@ -1,8 +1,11 @@
 """LibraTrack — Modern Library Management System (Admin & Student Portals)."""
 
 import calendar
+import os
 from datetime import datetime, timedelta
 from flask import Flask
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 from config import Config
 from db.connection import get_deployment_info
@@ -17,7 +20,11 @@ from routes.student import student_bp
 
 
 def create_app() -> Flask:
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        template_folder=os.path.join(BASE_DIR, "templates"),
+        static_folder=os.path.join(BASE_DIR, "static"),
+    )
     app.config.from_object(Config)
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
