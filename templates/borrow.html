@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Circulation Desk{% endblock %}
+
+{% block fab %}{% endblock %}
+
+{% block content %}
+<div class="page-header-block">
+  <h1 class="font-display fw-bold mb-1">Circulation Desk</h1>
+  <p class="mb-0" style="color: var(--ink-muted);">
+    Issue available books to members and record returns effortlessly.
+  </p>
+</div>
+
+<div class="row g-4">
+  <!-- Sticky Issue Panel -->
+  <div class="col-lg-4">
+    <div class="sticky-panel spotlight-card p-4">
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <h4 class="font-display fw-bold mb-0">Issue a Book</h4>
+        <div class="metric-icon metric-icon-cobalt"><i class="bi bi-arrow-up-right-circle"></i></div>
+      </div>
+
+      <form method="POST" action="{{ url_for('borrow.issue_route') }}" class="d-flex flex-column gap-3">
+        <div>
+          <label for="issueMemberSelect" class="form-label small fw-semibold text-muted mb-1">Select Member</label>
+          <select name="memberId" id="issueMemberSelect" class="form-select py-2" required>
+            <option value="">Choose a member...</option>
+            {% for m in members %}
+              <option value="{{ m._id }}">{{ m.name }} ({{ m.registrationNo }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label for="issueBookSelect" class="form-label small fw-semibold text-muted mb-1">Select Available Book</label>
+          <select name="bookId" id="issueBookSelect" class="form-select py-2" required>
+            <option value="">Choose an available book...</option>
+            {% for b in available_books %}
+              <option value="{{ b._id }}">
+                {{ b.title }} ({{ b.availableCopies }}/{{ b.totalCopies }} avail)
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Interactive Loan Duration Slider -->
+        <div class="p-3 rounded-4" style="background: rgba(23, 57, 192, 0.05); border: 1px solid var(--border-soft);">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label for="loanDaysSlider" class="small fw-bold" style="color: var(--cobalt);">
+              <i class="bi bi-sliders me-1"></i>Loan Period
+            </label>
+            <span id="loanDaysLabel" class="badge rounded-pill badge-tangerine">14 days</span>
+          </div>
+          <input type="range" id="loanDaysSlider" class="lt-range" min="3" max="30" value="14" />
+          <div class="d-flex justify-content-between small text-muted mt-1" style="font-size: 0.72rem;">
+            <span>3 days</span>
+            <span>14 days</span>
+            <span>30 days</span>
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-6">
+            <label for="issueDateInput" class="form-label small fw-semibold text-muted mb-1">Issue Date</label>
+            <input type="date" id="issueDateInput" name="issueDate" class="form-control" value="{{ default_issue_date }}" required />
+          </div>
+          <div class="col-6">
+            <label for="dueDateInput" class="form-label small fw-semibold text-muted mb-1">Due Date</label>
+            <input type="date" id="dueDateInput" name="dueDate" class="form-control" value="{{ default_due_date }}" required />
+          </div>
+        </div>
+
+        <!-- Optional Signature Pad -->
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-semibold text-muted">Borrower Signature (Optional)</span>
+            <button type="button" id="clearSignatureBtn" class="btn btn-link btn-sm p-0 text-decoration-none" style="color: var(--cobalt);">Clear</button>
+          </div>
+          <div class="signature-pad-wrap">
+            <canvas id="signatureCanvas"></canvas>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-cobalt w-100 py-2 mt-1" {% if not available_books %}disabled{% endif %}>
+          <i class="bi bi-check-circle"></i> Confirm Issue
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Borrow Records Ledger -->
+  <div class="col-lg-8">
+    <div class="spotlight-card reveal-up">
+      <div class="p-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: var(--border-warm) !important;">
+        <h4 class="font-display fw-bold mb-0">Borrowing Ledger ({{ records|length }})</h4>
+
+        <div class="segmented-pills">
+          <a href="{{ url_for('borrow.borrow_view', status='Issued') }}" class="segmented-pill {% if status_filter == 'Issued' %}active{% endif %}">
+            Issued
+          </a>
+          <a href="{{ url_for('borrow.borrow_view', status='Returned') }}" class="segmented-pill {% if status_filter == 'Returned' %}active{% endif %}">
+            Returned
+          </a>
+          <a href="{{ url_for('borrow.borrow_view', status='all') }}" class="segmented-pill {% if status_filter == 'all' %}active{% endif %}">
+            All
+          </a>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table lt-table">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Member</th>
+              <th>Dates</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in records %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ rec.book.title if rec.book else 'Deleted Book' }}</div>
+                <div class="small text-muted">{{ rec.book.ISBN if rec.book else '' }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ rec.member.name if rec.member else 'Deleted Member' }}</div>
+                <div class="small text-muted">{{ rec.member.registrationNo if rec.member else '' }}</div>
+              </td>
+              <td class="small text-nowrap">
+                <div>Issued: <strong>{{ rec.issueDate | fmt_date }}</strong></div>
+                <div class="text-muted">Due: {{ rec.dueDate | fmt_date }}</div>
+                {% if rec.returnDate %}
+                  <div style="color: var(--cobalt);">Returned: {{ rec.returnDate | fmt_date }}</div>
+                {% endif %}
+              </td>
+              <td>
+                {% if rec.status == 'Issued' %}
+                  <span class="badge rounded-pill badge-tangerine">Issued</span>
+                {% else %}
+                  <span class="badge rounded-pill badge-cobalt">Returned</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                {% if rec.status == 'Issued' %}
+                  <form method="POST" action="{{ url_for('borrow.return_route', record_id=rec._id, status=status_filter) }}">
+                    <button type="submit" class="btn btn-sm btn-tangerine">
+                      <i class="bi bi-box-arrow-in-left"></i> Return
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="small text-muted"><i class="bi bi-check2-all"></i> Completed</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-5">No records found in this view.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Library Insights{% endblock %}
+
+{% block content %}
+<div class="page-header-block">
+  <h1 class="font-display fw-bold mb-1">Library Insights</h1>
+  <p class="mb-0" style="color: var(--ink-muted);">
+    Real-time overview of active loans, popular books, department activity, and monthly circulation trends.
+  </p>
+</div>
+
+<div class="row g-4">
+  <!-- Currently Issued Books -->
+  <div class="col-12">
+    <div class="spotlight-card reveal-up">
+      <div class="p-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: var(--border-warm) !important;">
+        <h4 class="font-display fw-bold mb-0">Currently Issued Books ({{ currently_issued|length }})</h4>
+        <a href="{{ url_for('borrow.borrow_view', status='Issued') }}" class="btn btn-sm btn-oat-outline">
+          Manage Loans <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div class="table-responsive">
+        <table class="table lt-table">
+          <thead>
+            <tr>
+              <th>Book Title</th>
+              <th>ISBN</th>
+              <th>Member</th>
+              <th>Department</th>
+              <th>Issued</th>
+              <th>Due Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in currently_issued %}
+            <tr>
+              <td class="fw-bold">{{ row.bookTitle }}</td>
+              <td><span class="font-mono small">{{ row.ISBN }}</span></td>
+              <td>{{ row.memberName }} <span class="small text-muted">({{ row.registrationNo }})</span></td>
+              <td>{{ row.department or '—' }}</td>
+              <td class="text-nowrap">{{ row.issueDate | fmt_date }}</td>
+              <td class="text-nowrap"><span class="badge rounded-pill badge-tangerine">{{ row.dueDate | fmt_date }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No books currently issued.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top 5 Most Borrowed Books -->
+  <div class="col-lg-6">
+    <div class="spotlight-card h-100 reveal-up">
+      <div class="p-4 border-bottom" style="border-color: var(--border-warm) !important;">
+        <h4 class="font-display fw-bold mb-0">Most Popular Books</h4>
+      </div>
+      <div class="p-4 d-flex flex-column gap-4">
+        {% set max_b = most_borrowed[0].borrowCount if most_borrowed else 1 %}
+        {% for row in most_borrowed %}
+        <div>
+          <div class="d-flex justify-content-between align-items-baseline mb-2">
+            <div>
+              <span class="font-mono fw-bold me-2" style="color: var(--tangerine-deep);">#{{ loop.index }}</span>
+              <span class="fw-bold">{{ row.title }}</span>
+              <div class="small text-muted ms-4">{{ row.author }} &middot; {{ row.category or 'General' }}</div>
+            </div>
+            <span class="badge rounded-pill badge-cobalt fs-6">{{ row.borrowCount }}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill-cobalt" style="width: {{ ((row.borrowCount / max_b) * 100) | round | int }}%;"></div>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-muted text-center my-4">No borrowing records yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Borrowing by Department -->
+  <div class="col-lg-6">
+    <div class="spotlight-card h-100 reveal-up">
+      <div class="p-4 border-bottom" style="border-color: var(--border-warm) !important;">
+        <h4 class="font-display fw-bold mb-0">Activity by Department</h4>
+      </div>
+      <div class="p-4 d-flex flex-column gap-4">
+        {% set max_d = by_department[0].totalBorrows if by_department else 1 %}
+        {% for row in by_department %}
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold">{{ row.department }}</span>
+            <div class="d-flex gap-2 align-items-center">
+              <span class="badge rounded-pill badge-tangerine">{{ row.currentlyIssued }} active</span>
+              <span class="badge rounded-pill badge-oat">{{ row.returnedCount }} returned</span>
+              <strong style="color: var(--cobalt);">{{ row.totalBorrows }}</strong>
+            </div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill-tangerine" style="width: {{ ((row.totalBorrows / max_d) * 100) | round | int }}%;"></div>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-muted text-center my-4">No department activity available.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Circulation Summary -->
+  <div class="col-12">
+    <div class="spotlight-card reveal-up">
+      <div class="p-4 border-bottom" style="border-color: var(--border-warm) !important;">
+        <h4 class="font-display fw-bold mb-0">Monthly Circulation Summary</h4>
+      </div>
+      <div class="table-responsive">
+        <table class="table lt-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="text-center">Returned</th>
+              <th class="text-center">Currently Issued</th>
+              <th class="text-end">Total Issues</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in monthly_summary %}
+            <tr>
+              <td class="fw-bold">{{ row.month | month_name }} {{ row.year }}</td>
+              <td class="text-center"><span class="badge rounded-pill badge-cobalt">{{ row.returnedCount }}</span></td>
+              <td class="text-center"><span class="badge rounded-pill badge-tangerine">{{ row.activeCount }}</span></td>
+              <td class="text-end fw-bold fs-5" style="color: var(--cobalt);">{{ row.totalIssues }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No monthly summary available.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

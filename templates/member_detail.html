@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ member.name }}{% endblock %}
+
+{% block page_nav %}
+<div class="mb-3">
+  <a href="{{ url_for('members.list_view') }}" class="lt-crumb-pill">
+    <i class="bi bi-arrow-left"></i> Back to Members
+  </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Sticky Profile Card -->
+  <div class="col-lg-4">
+    <div class="sticky-panel spotlight-card p-4">
+      {% set parts = member.name.split() %}
+      {% set initials = (parts[0][0] ~ (parts[1][0] if parts|length > 1 else '')) | upper %}
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="avatar-mono" style="width: 56px; height: 56px; font-size: 1.35rem;">{{ initials }}</div>
+        <div>
+          <h4 class="font-display fw-bold mb-0">{{ member.name }}</h4>
+          <div class="font-mono small" style="color: var(--cobalt);">{{ member.registrationNo }}</div>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('members.edit_member_route', member_id=member._id) }}" class="d-flex flex-column gap-3">
+        <div class="form-floating">
+          <input type="text" name="name" class="form-control" value="{{ member.name }}" placeholder="Full Name" required />
+          <label>Full Name</label>
+        </div>
+        <div class="form-floating">
+          <input type="text" name="registrationNo" class="form-control" value="{{ member.registrationNo }}" placeholder="ID" required />
+          <label>Member ID</label>
+        </div>
+        <div class="form-floating">
+          <input type="email" name="email" class="form-control" value="{{ member.email }}" placeholder="Email" required />
+          <label>Email Address</label>
+        </div>
+        <div class="form-floating">
+          <input type="text" name="department" class="form-control" value="{{ member.department or '' }}" placeholder="Department" />
+          <label>Department</label>
+        </div>
+        <div class="form-floating">
+          <input type="text" name="phone" class="form-control" value="{{ member.phone or '' }}" placeholder="Phone" />
+          <label>Phone</label>
+        </div>
+        <button type="submit" class="btn btn-cobalt w-100">Save Changes</button>
+      </form>
+
+      <form
+        method="POST"
+        action="{{ url_for('members.delete_member_route', member_id=member._id) }}"
+        class="mt-2"
+        onsubmit="return confirm('Delete member {{ member.name }}?');"
+      >
+        <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill w-100">
+          <i class="bi bi-trash me-1"></i>Remove Member
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Borrowing Timeline -->
+  <div class="col-lg-8">
+    <div class="spotlight-card p-4 reveal-up">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom" style="border-color: var(--border-warm) !important;">
+        <h4 class="font-display fw-bold mb-0">Borrowing History ({{ history|length }})</h4>
+        <a href="{{ url_for('borrow.borrow_view') }}" class="btn btn-sm btn-tangerine">
+          <i class="bi bi-plus-circle"></i> Issue Book
+        </a>
+      </div>
+
+      {% if history %}
+      <div class="lt-timeline">
+        {% for rec in history %}
+        <div class="lt-timeline-item">
+          <span class="lt-timeline-dot {% if rec.status == 'Issued' %}is-issued{% endif %}"></span>
+          <div class="glass-panel p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge rounded-pill {% if rec.status == 'Issued' %}badge-tangerine{% else %}badge-cobalt{% endif %}">
+                  {{ rec.status }}
+                </span>
+                <span class="small text-muted">Issued {{ rec.issueDate | fmt_date }}</span>
+              </div>
+              <h6 class="font-display fw-bold mb-0">{{ rec.book.title if rec.book else 'Deleted Book' }}</h6>
+              <div class="small text-muted">
+                Due: <strong>{{ rec.dueDate | fmt_date }}</strong>
+                {% if rec.returnDate %}
+                  &middot; Returned: <strong style="color: var(--cobalt);">{{ rec.returnDate | fmt_date }}</strong>
+                {% endif %}
+              </div>
+            </div>
+            {% if rec.status == 'Issued' %}
+            <form method="POST" action="{{ url_for('borrow.return_route', record_id=rec._id) }}">
+              <button type="submit" class="btn btn-sm btn-cobalt">
+                <i class="bi bi-box-arrow-in-left"></i> Return
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-clock-history fs-1 d-block mb-2" style="color: var(--cobalt);"></i>
+        No borrowing history yet for {{ member.name }}.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

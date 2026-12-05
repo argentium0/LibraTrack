@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Curtain Reveal Editorial Hero -->
+<section class="editorial-hero section-gap">
+  <div class="row align-items-center g-4 position-relative" style="z-index: 2;">
+    <div class="col-lg-8">
+      <div class="hero-eyebrow mb-3" data-scramble>
+        <i class="bi bi-stars"></i> MODERN LIBRARY MANAGEMENT PLATFORM
+      </div>
+      <h1 class="hero-title mb-3">
+        <span class="masked-line"><span>Curated Knowledge,</span></span>
+        <span class="masked-line delay-1"><span>Managed With <em>Clarity</em></span></span>
+        <span class="masked-line delay-2"><span>and Effortless Flow.</span></span>
+      </h1>
+      <p class="mb-4" style="max-width: 520px; color: rgba(240, 230, 218, 0.86); font-size: 1rem; line-height: 1.65;">
+        Organize your catalog, welcome members, track every loan in real time, and uncover reading trends from one calm, refined workspace.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('borrow.borrow_view') }}" class="btn btn-tangerine magnetic">
+          <i class="bi bi-arrow-left-right"></i> Issue or Return Book
+        </a>
+        <a href="{{ url_for('books.list_view') }}" class="btn btn-oat-outline magnetic" style="background: rgba(240, 230, 218, 0.14); color: var(--oat); border-color: rgba(240, 230, 218, 0.35);">
+          <i class="bi bi-journal-bookmark"></i> Explore Catalog
+        </a>
+      </div>
+    </div>
+
+    <!-- Interactive 3D Layered Library Overview -->
+    <div class="col-lg-4 d-none d-lg-block">
+      <div class="hero-3d-stage">
+        <div id="hero3dSculpture" class="book-3d-sculpture">
+          <div class="book-slab book-slab-3">
+            <div class="small text-uppercase opacity-75" style="letter-spacing: 0.08em;">Circulation</div>
+            <div class="font-display fw-bold">{{ stats.currentlyIssued }} Active Loans</div>
+            <div class="small" style="color: var(--tangerine);">Instant Checkout &amp; Return</div>
+          </div>
+          <div class="book-slab book-slab-2">
+            <div class="small text-uppercase opacity-75" style="letter-spacing: 0.08em;">Community</div>
+            <div class="font-display fw-bold">{{ stats.totalMembers }} Readers</div>
+            <div class="small text-muted">Active Member Profiles</div>
+          </div>
+          <div class="book-slab book-slab-1">
+            <div class="small text-uppercase fw-bold" style="letter-spacing: 0.08em;">Library Shelf</div>
+            <div class="font-display fw-bold fs-5">{{ stats.totalTitles }} Volumes</div>
+            <div class="small fw-semibold">{{ stats.availableCopies }} of {{ stats.totalCopies }} Available</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Infinite Seamless Marquee -->
+<div class="marquee-strip section-gap">
+  <div class="marquee-track">
+    {% for _ in range(2) %}
+      <span class="marquee-item"><span class="marquee-dot"></span>Instant Catalog Search</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Real-Time Copy Availability</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Seamless Issue &amp; Return Desk</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Complete Member Borrowing History</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>{{ stats.totalTitles }} Curated Titles &bull; {{ stats.totalMembers }} Active Members</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Live Reading Insights &amp; Trends</span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Bento Metrics Grid -->
+<section class="bento-grid section-gap">
+  <div class="bento-span-3">
+    <div class="spotlight-card tilt-card p-4 h-100 reveal-up">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="metric-icon metric-icon-cobalt"><i class="bi bi-journal-bookmark-fill"></i></div>
+        <span class="badge rounded-pill badge-oat">{{ stats.totalCategories }} shelves</span>
+      </div>
+      <div class="metric-value" data-counter="{{ stats.totalTitles }}">{{ stats.totalTitles }}</div>
+      <div class="small fw-semibold mt-1" style="color: var(--ink-muted);">Book Titles</div>
+    </div>
+  </div>
+
+  <div class="bento-span-3">
+    <div class="spotlight-card tilt-card p-4 h-100 reveal-up">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="metric-icon metric-icon-tangerine"><i class="bi bi-stack"></i></div>
+        <span class="badge rounded-pill badge-cobalt">of {{ stats.totalCopies }}</span>
+      </div>
+      <div class="metric-value" data-counter="{{ stats.availableCopies }}">{{ stats.availableCopies }}</div>
+      <div class="small fw-semibold mt-1" style="color: var(--ink-muted);">Copies Available</div>
+    </div>
+  </div>
+
+  <div class="bento-span-3">
+    <div class="spotlight-card tilt-card p-4 h-100 reveal-up">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="metric-icon metric-icon-cobalt"><i class="bi bi-people-fill"></i></div>
+        <span class="badge rounded-pill badge-oat">Active</span>
+      </div>
+      <div class="metric-value" data-counter="{{ stats.totalMembers }}">{{ stats.totalMembers }}</div>
+      <div class="small fw-semibold mt-1" style="color: var(--ink-muted);">Registered Members</div>
+    </div>
+  </div>
+
+  <div class="bento-span-3">
+    <div class="spotlight-card tilt-card p-4 h-100 reveal-up">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="metric-icon metric-icon-tangerine"><i class="bi bi-arrow-left-right"></i></div>
+        <span class="badge rounded-pill badge-tangerine">{{ stats.totalBorrowRecords }} total</span>
+      </div>
+      <div class="metric-value" data-counter="{{ stats.currentlyIssued }}">{{ stats.currentlyIssued }}</div>
+      <div class="small fw-semibold mt-1" style="color: var(--ink-muted);">Currently Issued</div>
+    </div>
+  </div>
+</section>
+
+<!-- Split-Screen Sticky Showcase: Active Loans + Reading Activity -->
+<section class="row g-4 section-gap">
+  <div class="col-lg-8">
+    <div class="spotlight-card reveal-up">
+      <div class="p-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: var(--border-warm) !important;">
+        <h4 class="font-display fw-bold mb-0">Currently Issued Books</h4>
+        <a href="{{ url_for('borrow.borrow_view', status='Issued') }}" class="btn btn-sm btn-oat-outline">
+          Circulation Desk <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div class="table-responsive">
+        <table class="table lt-table">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Member</th>
+              <th>Due Date</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for loan in active_loans %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ loan.bookTitle }}</div>
+                <div class="small text-muted">{{ loan.ISBN }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ loan.memberName }}</div>
+                <div class="small text-muted">{{ loan.department or '—' }}</div>
+              </td>
+              <td class="text-nowrap">
+                {% if loan.dueDate < now %}
+                  <span class="badge rounded-pill text-bg-danger">{{ loan.dueDate | fmt_date }} Overdue</span>
+                {% else %}
+                  <span class="badge rounded-pill badge-tangerine">{{ loan.dueDate | fmt_date }}</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <form method="POST" action="{{ url_for('borrow.return_route', record_id=loan._id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-cobalt">
+                    <i class="bi bi-box-arrow-in-left"></i> Return
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">No active loans right now.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Right Panel: Reading Activity -->
+  <div class="col-lg-4">
+    <div class="sticky-panel spotlight-card p-4 reveal-up">
+      <h5 class="font-display fw-bold mb-4">Activity by Department</h5>
+      {% set max_dept = dept_stats[0].totalBorrows if dept_stats else 1 %}
+      <div class="d-flex flex-column gap-3">
+        {% for d in dept_stats %}
+        <div>
+          <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span>{{ d.department }}</span>
+            <span style="color: var(--cobalt);">{{ d.totalBorrows }} loans</span>
+          </div>
+          <div class="bar-track">
+            <div
+              class="{% if loop.index is odd %}bar-fill-cobalt{% else %}bar-fill-tangerine{% endif %}"
+              style="width: {{ ((d.totalBorrows / max_dept) * 100) | round | int }}%;"
+            ></div>
+          </div>
+        </div>
+        {% else %}
+        <p class="small text-muted mb-0">No borrowing activity yet.</p>
+        {% endfor %}
+      </div>
+      <div class="mt-4 pt-2">
+        <a href="{{ url_for('reports.reports_view') }}" class="btn btn-sm btn-tangerine w-100">
+          View All Insights <i class="bi bi-bar-chart-line"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Horizontal Scroll Gallery of Featured Books -->
+<section class="mb-2 reveal-up">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h3 class="font-display fw-bold mb-0">Featured Volumes</h3>
+    <a href="{{ url_for('books.list_view') }}" class="small fw-bold text-decoration-none" style="color: var(--cobalt);">
+      Browse Full Catalog <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+  <div class="h-gallery">
+    {% for book in featured_books %}
+    <div class="spotlight-card tilt-card book-spine-card">
+      <div>
+        <div class="book-cover-accent"></div>
+        <span class="badge rounded-pill badge-oat mb-2">{{ book.category or 'General' }}</span>
+        <h6 class="font-display fw-bold mb-1">{{ book.title }}</h6>
+        <div class="small text-muted mb-2">{{ book.author }}</div>
+      </div>
+      <div class="pt-3 border-top d-flex justify-content-between align-items-center" style="border-color: var(--border-warm) !important;">
+        <span class="badge rounded-pill {% if book.availableCopies > 0 %}badge-cobalt{% else %}text-bg-danger{% endif %}">
+          {{ book.availableCopies }}/{{ book.totalCopies }} avail
+        </span>
+        <button
+          type="button"
+          class="btn btn-sm btn-oat-outline py-1 px-2"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#bookQuickViewDrawer"
+          data-quickview-book
+          data-title="{{ book.title }}"
+          data-author="{{ book.author }}"
+          data-isbn="{{ book.ISBN }}"
+          data-category="{{ book.category or 'General' }}"
+          data-avail="{{ book.availableCopies }}"
+          data-total="{{ book.totalCopies }}"
+        >
+          Preview
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

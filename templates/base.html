@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}LibraTrack{% endblock %} — Modern Library Management</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/libratrack-logo.svg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  {% set is_admin = current_user and current_user.role == 'admin' %}
+  {% set is_student = current_user and current_user.role == 'student' %}
+  {% set home_url = url_for('dashboard.index') if is_admin else url_for('student.dashboard') %}
+
+  <!-- Custom Preloader with Brand Logo -->
+  <div id="ltPreloader" class="lt-preloader" aria-hidden="true">
+    <img
+      src="{{ url_for('static', filename='img/libratrack-logo.svg') }}"
+      alt="LibraTrack Logo"
+      class="preloader-logo"
+    />
+    <div class="font-display fw-bold fs-4 mt-3" style="color: var(--oat);">LibraTrack</div>
+    <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
+  </div>
+
+  <!-- Clean Ambient Mesh Gradient Background -->
+  <div class="ambient-mesh" aria-hidden="true"></div>
+
+  <!-- Custom Magnetic Cursor -->
+  <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
+  <div id="cursorRing" class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Smart Scroll Progress Bar -->
+  <div class="scroll-progress-track">
+    <div id="scrollProgressBar" class="scroll-progress-bar"></div>
+  </div>
+
+  <!-- Role-Aware Morphing Sticky Header -->
+  <header id="ltHeaderWrap" class="lt-header-wrap">
+    <div class="container">
+      <div class="lt-header d-flex align-items-center justify-content-between gap-3">
+        <a class="lt-brand magnetic" href="{{ home_url }}">
+          <img
+            src="{{ url_for('static', filename='img/libratrack-logo.svg') }}"
+            alt="LibraTrack"
+            class="lt-logo-img"
+          />
+          <span>LibraTrack</span>
+        </a>
+
+        <nav class="d-none d-lg-flex align-items-center gap-1" aria-label="Main navigation">
+          {% if is_admin %}
+            <a class="lt-nav-link magnetic {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">Dashboard</a>
+            <a class="lt-nav-link magnetic {% if request.endpoint == 'books.list_view' %}active{% endif %}" href="{{ url_for('books.list_view') }}">Books</a>
+            <a class="lt-nav-link magnetic {% if request.endpoint == 'books.categories_view' %}active{% endif %}" href="{{ url_for('books.categories_view') }}">Categories</a>
+            <a class="lt-nav-link magnetic {% if request.blueprint == 'members' %}active{% endif %}" href="{{ url_for('members.list_view') }}">Members</a>
+            <a class="lt-nav-link magnetic {% if request.blueprint == 'borrow' %}active{% endif %}" href="{{ url_for('borrow.borrow_view') }}">Circulation</a>
+            <a class="lt-nav-link magnetic {% if request.blueprint == 'reports' %}active{% endif %}" href="{{ url_for('reports.reports_view') }}">Insights</a>
+          {% elif is_student %}
+            <a class="lt-nav-link magnetic {% if request.endpoint == 'student.dashboard' %}active{% endif %}" href="{{ url_for('student.dashboard') }}">Home</a>
+            <a class="lt-nav-link magnetic {% if request.endpoint == 'student.catalog' %}active{% endif %}" href="{{ url_for('student.catalog') }}">Browse Catalog</a>
+            <a class="lt-nav-link magnetic {% if request.endpoint == 'student.loans' %}active{% endif %}" href="{{ url_for('student.loans') }}">My Loans</a>
+            <a class="lt-nav-link magnetic {% if request.endpoint == 'auth.profile' %}active{% endif %}" href="{{ url_for('auth.profile') }}">Profile</a>
+          {% endif %}
+        </nav>
+
+        <div class="d-flex align-items-center gap-2">
+          <!-- Command Palette Trigger -->
+          <button type="button" class="cmd-trigger-btn magnetic" data-open-cmd>
+            <i class="bi bi-search"></i>
+            <span class="d-none d-md-inline">Search</span>
+            <span class="cmd-kbd">Ctrl K</span>
+          </button>
+
+          {% if current_user %}
+          {% set uparts = current_user.name.split() %}
+          {% set uinit = (uparts[0][0] ~ (uparts[1][0] if uparts|length > 1 else '')) | upper %}
+          <div class="dropdown">
+            <button
+              type="button"
+              class="nav-user-pill dropdown-toggle"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <span class="nav-user-avatar">{{ uinit }}</span>
+              <span class="d-none d-xl-inline">{{ current_user.name.split()[0] }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2" style="background: var(--oat-light); min-width: 220px;">
+              <li class="px-3 py-2 border-bottom mb-1" style="border-color: var(--border-warm) !important;">
+                <div class="fw-bold small">{{ current_user.name }}</div>
+                <div class="text-muted" style="font-size: 0.74rem;">
+                  {{ 'Administrator' if is_admin else current_user.registrationNo }}
+                </div>
+              </li>
+              <li>
+                <a class="dropdown-item rounded-3 py-2" href="{{ url_for('auth.profile') }}">
+                  <i class="bi bi-person-gear me-2" style="color: var(--cobalt);"></i>Profile &amp; Settings
+                </a>
+              </li>
+              <li>
+                <form method="POST" action="{{ url_for('auth.logout') }}">
+                  <button type="submit" class="dropdown-item rounded-3 py-2 text-danger">
+                    <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                  </button>
+                </form>
+              </li>
+            </ul>
+          </div>
+          {% endif %}
+
+          <!-- Editorial Menu Trigger -->
+          <button
+            id="openEditorialMenu"
+            type="button"
+            class="menu-overlay-trigger magnetic"
+            title="Open Navigation Menu"
+            aria-label="Open Full-Screen Menu"
+          >
+            <i class="bi bi-grid-3x3-gap-fill"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Role-Aware Full-Screen Editorial Menu Overlay -->
+  <div id="editorialMenuOverlay" class="editorial-overlay" aria-hidden="true">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-3">
+        <img
+          src="{{ url_for('static', filename='img/libratrack-logo.svg') }}"
+          alt="LibraTrack"
+          class="lt-logo-img"
+          style="width: 44px; height: 44px;"
+        />
+        <div>
+          <div class="font-display fw-bold fs-4">LibraTrack</div>
+          <div class="small" style="color: var(--tangerine);">
+            {{ 'Administrator Console' if is_admin else 'Reader Portal' }}
+          </div>
+        </div>
+      </div>
+      <button id="closeEditorialMenu" type="button" class="btn btn-tangerine" aria-label="Close Menu">
+        <i class="bi bi-x-lg"></i> Close
+      </button>
+    </div>
+
+    <div class="container my-auto py-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          {% if is_admin %}
+            <a class="editorial-menu-link" href="{{ url_for('dashboard.index') }}"><span class="menu-num">01</span> Overview</a>
+            <a class="editorial-menu-link" href="{{ url_for('books.list_view') }}"><span class="menu-num">02</span> Book Catalog</a>
+            <a class="editorial-menu-link" href="{{ url_for('books.categories_view') }}"><span class="menu-num">03</span> Subject Shelves</a>
+            <a class="editorial-menu-link" href="{{ url_for('members.list_view') }}"><span class="menu-num">04</span> Member Directory</a>
+            <a class="editorial-menu-link" href="{{ url_for('borrow.borrow_view') }}"><span class="menu-num">05</span> Circulation Desk</a>
+            <a class="editorial-menu-link" href="{{ url_for('reports.reports_view') }}"><span class="menu-num">06</span> Library Insights</a>
+            <a class="editorial-menu-link" href="{{ url_for('auth.profile') }}"><span class="menu-num">07</span> Profile &amp; Settings</a>
+          {% else %}
+            <a class="editorial-menu-link" href="{{ url_for('student.dashboard') }}"><span class="menu-num">01</span> Reader Home</a>
+            <a class="editorial-menu-link" href="{{ url_for('student.catalog') }}"><span class="menu-num">02</span> Browse Catalog</a>
+            <a class="editorial-menu-link" href="{{ url_for('student.loans') }}"><span class="menu-num">03</span> My Loans &amp; History</a>
+            <a class="editorial-menu-link" href="{{ url_for('auth.profile') }}"><span class="menu-num">04</span> Profile &amp; Settings</a>
+          {% endif %}
+        </div>
+        <div class="col-lg-5 d-none d-lg-block">
+          <div class="p-4 rounded-4" style="background: rgba(240, 230, 218, 0.08); border: 1px solid rgba(249, 167, 59, 0.32);">
+            <div class="small fw-semibold text-uppercase mb-2" style="letter-spacing: 0.1em; color: var(--tangerine);">
+              Signed In As
+            </div>
+            <h4 class="font-display mb-1">{{ current_user.name if current_user else 'Guest' }}</h4>
+            <p class="small mb-4" style="color: rgba(240, 230, 218, 0.78);">
+              {{ current_user.email if current_user else '' }}
+            </p>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('auth.profile') }}" class="btn btn-sm btn-tangerine">Account Settings</a>
+              <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-sm btn-oat-outline" style="background: transparent; color: var(--oat); border-color: rgba(240, 230, 218, 0.35);">Sign Out</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container d-flex justify-content-between small" style="color: rgba(240, 230, 218, 0.6);">
+      <span>&copy; 2026 LibraTrack</span>
+      <span>Press ESC to return</span>
+    </div>
+  </div>
+
+  <!-- Command Palette (Ctrl+K / Cmd+K) -->
+  <div id="cmdPalette" class="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Quick Search">
+    <div class="cmd-dialog">
+      <div class="cmd-input-row">
+        <i class="bi bi-search fs-5" style="color: var(--cobalt);"></i>
+        <input
+          id="cmdInput"
+          type="text"
+          class="cmd-input"
+          placeholder="Search books, authors, shelves..."
+          autocomplete="off"
+        />
+        <span class="cmd-kbd">ESC</span>
+      </div>
+      <div id="cmdResults" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- Minimalist Glass Toast Notifications -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="lt-toast-stack" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="lt-toast {% if category == 'danger' %}is-danger{% endif %}">
+            <i
+              class="bi {% if category == 'danger' %}bi-exclamation-triangle-fill text-danger{% else %}bi-check-circle-fill{% endif %} fs-5"
+              {% if category != 'danger' %}style="color: var(--tangerine);"{% endif %}
+            ></i>
+            <div class="small fw-semibold">{{ message }}</div>
+            <div class="lt-toast-progress"></div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main class="container py-4">
+    {% block page_nav %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Slide-Over Quick-View Book Drawer -->
+  <div class="offcanvas offcanvas-end offcanvas-glass" tabindex="-1" id="bookQuickViewDrawer">
+    <div class="offcanvas-header border-bottom" style="border-color: var(--border-warm) !important;">
+      <div>
+        <div class="small fw-semibold text-uppercase" style="letter-spacing: 0.08em; color: var(--cobalt);">Book Preview</div>
+        <h5 class="offcanvas-title font-display fw-bold mb-0" id="qvTitle">Book Details</h5>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column justify-content-between">
+      <div>
+        <div class="p-4 rounded-4 mb-4" style="background: linear-gradient(135deg, var(--cobalt), var(--cobalt-deep)); color: var(--oat);">
+          <span class="badge rounded-pill mb-2" style="background: var(--tangerine); color: var(--cobalt-dark);" id="qvCategory">Category</span>
+          <h4 class="font-display fw-bold mb-1" id="qvAuthor">Author</h4>
+          <div class="font-mono small opacity-75">ISBN: <span id="qvIsbn"></span></div>
+        </div>
+        <div class="glass-panel p-3 mb-3">
+          <div class="d-flex justify-content-between small fw-semibold mb-2">
+            <span>Availability</span>
+            <span id="qvCopies" style="color: var(--cobalt);"></span>
+          </div>
+          <div class="bar-track">
+            <div id="qvBar" class="bar-fill-tangerine" style="width: 75%;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="d-grid gap-2">
+        {% if is_admin %}
+        <a id="qvIssueLink" href="{{ url_for('borrow.borrow_view') }}" class="btn btn-cobalt">
+          <i class="bi bi-arrow-left-right"></i> Go to Circulation Desk
+        </a>
+        {% else %}
+        <a id="qvIssueLink" href="{{ url_for('student.catalog', available_only=1) }}" class="btn btn-cobalt">
+          <i class="bi bi-book-half"></i> Browse Available Books
+        </a>
+        {% endif %}
+        <button type="button" class="btn btn-oat-outline" data-bs-dismiss="offcanvas">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Role-Aware Floating Glassmorphic Dock -->
+  <nav class="glass-dock" aria-label="Quick dock">
+    {% if is_admin %}
+      <a href="{{ url_for('dashboard.index') }}" class="dock-item {% if request.blueprint == 'dashboard' %}active{% endif %}" data-tooltip="Dashboard"><i class="bi bi-grid-1x2-fill"></i></a>
+      <a href="{{ url_for('books.list_view') }}" class="dock-item {% if request.endpoint == 'books.list_view' %}active{% endif %}" data-tooltip="Books"><i class="bi bi-book-half"></i></a>
+      <a href="{{ url_for('books.categories_view') }}" class="dock-item {% if request.endpoint == 'books.categories_view' %}active{% endif %}" data-tooltip="Categories"><i class="bi bi-tags-fill"></i></a>
+      <a href="{{ url_for('members.list_view') }}" class="dock-item {% if request.blueprint == 'members' %}active{% endif %}" data-tooltip="Members"><i class="bi bi-people-fill"></i></a>
+      <a href="{{ url_for('borrow.borrow_view') }}" class="dock-item {% if request.blueprint == 'borrow' %}active{% endif %}" data-tooltip="Circulation"><i class="bi bi-arrow-left-right"></i></a>
+      <a href="{{ url_for('reports.reports_view') }}" class="dock-item {% if request.blueprint == 'reports' %}active{% endif %}" data-tooltip="Insights"><i class="bi bi-bar-chart-fill"></i></a>
+    {% else %}
+      <a href="{{ url_for('student.dashboard') }}" class="dock-item {% if request.endpoint == 'student.dashboard' %}active{% endif %}" data-tooltip="Reader Home"><i class="bi bi-house-door-fill"></i></a>
+      <a href="{{ url_for('student.catalog') }}" class="dock-item {% if request.endpoint == 'student.catalog' %}active{% endif %}" data-tooltip="Catalog"><i class="bi bi-book-half"></i></a>
+      <a href="{{ url_for('student.loans') }}" class="dock-item {% if request.endpoint == 'student.loans' %}active{% endif %}" data-tooltip="My Loans"><i class="bi bi-bookmark-check-fill"></i></a>
+    {% endif %}
+    <a href="{{ url_for('auth.profile') }}" class="dock-item {% if request.endpoint == 'auth.profile' %}active{% endif %}" data-tooltip="Profile"><i class="bi bi-person-gear"></i></a>
+    <span class="dock-divider"></span>
+    <button type="button" class="dock-item" data-open-cmd data-tooltip="Search (Ctrl+K)">
+      <i class="bi bi-search"></i>
+    </button>
+  </nav>
+
+  <!-- Contextual Floating Action Button (FAB) -->
+  {% block fab %}
+  <a href="{{ url_for('borrow.borrow_view') if is_admin else url_for('student.catalog', available_only=1) }}" class="contextual-fab d-none d-md-inline-flex magnetic">
+    <i class="bi bi-lightning-charge-fill"></i>
+    <span>{{ 'Issue Book' if is_admin else 'Browse Books' }}</span>
+  </a>
+  {% endblock %}
+
+  <footer class="lt-footer py-4 mt-5">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small" style="color: var(--ink-muted);">
+      <div class="d-flex align-items-center gap-2">
+        <img
+          src="{{ url_for('static', filename='img/libratrack-logo.svg') }}"
+          alt="LibraTrack"
+          style="width: 24px; height: 24px; border-radius: 6px;"
+        />
+        <span><strong style="color: var(--cobalt);">LibraTrack</strong> &mdash; Modern Library Management</span>
+      </div>
+      <span>&copy; 2026 LibraTrack. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/libratrack.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

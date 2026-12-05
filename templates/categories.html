@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<div class="page-header-block">
+  <h1 class="font-display fw-bold mb-1">Subject Shelves</h1>
+  <p class="mb-0" style="color: var(--ink-muted);">Organize your catalog into clear, browsable book categories.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="sticky-panel spotlight-card p-4">
+      <div class="metric-icon metric-icon-tangerine mb-3"><i class="bi bi-folder-plus"></i></div>
+      <h4 class="font-display fw-bold mb-3">New Category</h4>
+      <form method="POST" action="{{ url_for('books.add_category_route') }}" class="d-flex flex-column gap-3">
+        <div class="form-floating">
+          <input type="text" name="name" id="catName" class="form-control" placeholder="Category Name" required />
+          <label for="catName">Category Name</label>
+        </div>
+        <div class="form-floating">
+          <textarea name="description" id="catDesc" class="form-control" style="height: 110px;" placeholder="Description"></textarea>
+          <label for="catDesc">Short Description</label>
+        </div>
+        <button type="submit" class="btn btn-cobalt w-100">
+          <i class="bi bi-plus-lg"></i> Add Category
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="row g-4">
+      {% set max_books = (categories | map(attribute='bookCount') | max) if categories else 1 %}
+      {% for cat in categories %}
+      <div class="col-md-6">
+        <div class="spotlight-card tilt-card p-4 h-100 d-flex flex-column justify-content-between reveal-up">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span class="font-mono small fw-bold" style="color: var(--tangerine-deep);">0{{ loop.index }}</span>
+              <span class="badge rounded-pill badge-cobalt">{{ cat.bookCount }} books</span>
+            </div>
+            <h5 class="font-display fw-bold mb-2">{{ cat.name }}</h5>
+            <p class="small mb-4" style="color: var(--ink-muted);">{{ cat.description or 'No description provided.' }}</p>
+          </div>
+          <div>
+            <div class="bar-track mb-3">
+              <div
+                class="{% if loop.index is odd %}bar-fill-cobalt{% else %}bar-fill-tangerine{% endif %}"
+                style="width: {{ ((cat.bookCount / (max_books or 1)) * 100) | round | int }}%;"
+              ></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <a href="{{ url_for('books.list_view', category_id=cat._id) }}" class="small fw-bold text-decoration-none" style="color: var(--cobalt);">
+                Browse Books <i class="bi bi-arrow-right"></i>
+              </a>
+              <form
+                method="POST"
+                action="{{ url_for('books.delete_category_route', category_id=cat._id) }}"
+                onsubmit="return confirm('Delete category \'{{ cat.name }}\'?');"
+              >
+                <button
+                  type="submit"
+                  class="btn btn-sm btn-outline-danger rounded-pill px-2"
+                  {% if cat.bookCount > 0 %}disabled title="Remove assigned books first"{% endif %}
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12">
+        <div class="glass-panel p-5 text-center text-muted">No categories created yet.</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+{% block title %}Book Catalog{% endblock %}
+
+{% block fab %}
+<button
+  type="button"
+  class="contextual-fab d-none d-md-inline-flex magnetic"
+  data-bs-toggle="modal"
+  data-bs-target="#addBookModal"
+>
+  <i class="bi bi-plus-lg"></i>
+  <span>Add Book</span>
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-block d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <h1 class="font-display fw-bold mb-1">Book Catalog</h1>
+    <p class="mb-0" style="color: var(--ink-muted);">
+      Explore <strong>{{ books|length }}</strong> volumes across your curated library shelves.
+    </p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <div class="segmented-pills" role="group" aria-label="View mode">
+      <button id="viewCardsBtn" type="button" class="segmented-pill active">
+        <i class="bi bi-grid-fill me-1"></i>Cards
+      </button>
+      <button id="viewTableBtn" type="button" class="segmented-pill">
+        <i class="bi bi-table me-1"></i>Table
+      </button>
+    </div>
+    <button class="btn btn-cobalt magnetic" data-bs-toggle="modal" data-bs-target="#addBookModal">
+      <i class="bi bi-plus-lg"></i> Add Book
+    </button>
+  </div>
+</div>
+
+<!-- Streamlined Frosted Search & Shelf Filter Bar -->
+<div class="glass-panel p-4 mb-4">
+  <form method="GET" action="{{ url_for('books.list_view') }}" class="row g-3 align-items-center">
+    {% if selected_category %}
+      <input type="hidden" name="category_id" value="{{ selected_category }}" />
+    {% endif %}
+    <div class="col-md-7">
+      <div class="form-floating">
+        <input
+          type="text"
+          name="q"
+          id="bookSearchInput"
+          class="form-control"
+          placeholder="Search title, author, or ISBN"
+          value="{{ search }}"
+        />
+        <label for="bookSearchInput"><i class="bi bi-search me-1"></i>Search by Title, Author, or ISBN</label>
+      </div>
+    </div>
+
+    <div class="col-md-3 d-flex align-items-center justify-content-md-center">
+      <label class="neo-switch">
+        <input type="checkbox" name="available_only" value="1" {% if available_only %}checked{% endif %} />
+        <span class="neo-track"><span class="neo-thumb"></span></span>
+        <span class="small fw-bold">Available Only</span>
+      </label>
+    </div>
+
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-cobalt w-100">Search</button>
+      {% if search or selected_category or available_only %}
+      <a href="{{ url_for('books.list_view') }}" class="btn btn-oat-outline" title="Reset filters">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Inline Category Pill Selector -->
+  <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top" style="border-color: var(--border-warm) !important;">
+    <a
+      href="{{ url_for('books.list_view', q=search, available_only='1' if available_only else None) }}"
+      class="filter-pill-chip {% if not selected_category %}active{% endif %}"
+    >
+      All Shelves
+    </a>
+    {% for cat in categories %}
+      <a
+        href="{{ url_for('books.list_view', q=search, category_id=cat._id, available_only='1' if available_only else None) }}"
+        class="filter-pill-chip {% if selected_category == (cat._id|string) %}active{% endif %}"
+      >
+        {{ cat.name }} <span class="opacity-75">({{ cat.bookCount }})</span>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Editorial Spotlight Card Grid -->
+<div id="booksCardGrid" class="row g-4 mb-4">
+  {% for book in books %}
+  <div class="col-md-6 col-xl-4">
+    <div class="spotlight-card tilt-card p-4 h-100 d-flex flex-column justify-content-between reveal-up">
+      <div>
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+          <span class="small fw-semibold text-uppercase" style="letter-spacing: 0.06em; color: var(--tangerine-deep);">
+            {{ book.category or 'General' }}
+          </span>
+          {% if book.availableCopies > 0 %}
+            <span class="badge rounded-pill badge-cobalt">{{ book.availableCopies }}/{{ book.totalCopies }} Available</span>
+          {% else %}
+            <span class="badge rounded-pill text-bg-danger">Unavailable</span>
+          {% endif %}
+        </div>
+        <h5 class="font-display fw-bold mb-1">{{ book.title }}</h5>
+        <div class="small mb-3" style="color: var(--ink-muted);">{{ book.author }}</div>
+      </div>
+
+      <div>
+        <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+          <span class="font-mono">{{ book.ISBN }}</span>
+        </div>
+        {% set stock_pct = ((book.availableCopies / book.totalCopies) * 100) if book.totalCopies > 0 else 0 %}
+        <div class="bar-track mb-3">
+          <div class="{% if stock_pct > 40 %}bar-fill-cobalt{% else %}bar-fill-tangerine{% endif %}" style="width: {{ stock_pct | round | int }}%;"></div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-sm btn-oat-outline"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#bookQuickViewDrawer"
+            data-quickview-book
+            data-title="{{ book.title }}"
+            data-author="{{ book.author }}"
+            data-isbn="{{ book.ISBN }}"
+            data-category="{{ book.category or 'General' }}"
+            data-avail="{{ book.availableCopies }}"
+            data-total="{{ book.totalCopies }}"
+          >
+            Preview
+          </button>
+          <div class="d-flex gap-1">
+            <button
+              class="btn btn-sm btn-oat-outline px-2"
+              data-bs-toggle="modal"
+              data-bs-target="#editBookModal-{{ book._id }}"
+              title="Edit Book"
+            >
+              <i class="bi bi-pencil"></i>
+            </button>
+            <form
+              method="POST"
+              action="{{ url_for('books.delete_book_route', book_id=book._id) }}"
+              class="d-inline"
+              onsubmit="return confirm('Delete \'{{ book.title }}\'?');"
+            >
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Delete Book">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="glass-panel p-5 text-center text-muted">
+      <i class="bi bi-journal-x fs-1 mb-2 d-block" style="color: var(--cobalt);"></i>
+      No books matched your search.
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Compact Table View -->
+<div id="booksTableWrap" class="spotlight-card d-none mb-4">
+  <div class="table-responsive">
+    <table class="table lt-table">
+      <thead>
+        <tr>
+          <th>Title &amp; Author</th>
+          <th>ISBN</th>
+          <th>Category</th>
+          <th class="text-center">Availability</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in books %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ book.title }}</div>
+            <div class="small text-muted">{{ book.author }}</div>
+          </td>
+          <td><span class="font-mono small">{{ book.ISBN }}</span></td>
+          <td>{{ book.category or '—' }}</td>
+          <td class="text-center">
+            {% if book.availableCopies > 0 %}
+              <span class="badge rounded-pill badge-cobalt">{{ book.availableCopies }} / {{ book.totalCopies }}</span>
+            {% else %}
+              <span class="badge rounded-pill text-bg-danger">0 / {{ book.totalCopies }}</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <button
+              class="btn btn-sm btn-oat-outline me-1"
+              data-bs-toggle="modal"
+              data-bs-target="#editBookModal-{{ book._id }}"
+            >
+              <i class="bi bi-pencil"></i> Edit
+            </button>
+            <form
+              method="POST"
+              action="{{ url_for('books.delete_book_route', book_id=book._id) }}"
+              class="d-inline"
+              onsubmit="return confirm('Delete \'{{ book.title }}\'?');"
+            >
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit Book Modals -->
+{% for book in books %}
+<div class="modal fade" id="editBookModal-{{ book._id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" action="{{ url_for('books.edit_book_route', book_id=book._id) }}" class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title font-display fw-bold">Edit Book</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body d-flex flex-column gap-3">
+        <div class="form-floating">
+          <input type="text" name="title" class="form-control" value="{{ book.title }}" placeholder="Title" required />
+          <label>Title</label>
+        </div>
+        <div class="form-floating">
+          <input type="text" name="author" class="form-control" value="{{ book.author }}" placeholder="Author" required />
+          <label>Author</label>
+        </div>
+        <div class="form-floating">
+          <input type="text" name="ISBN" class="form-control" value="{{ book.ISBN }}" placeholder="ISBN" required />
+          <label>ISBN</label>
+        </div>
+        <div class="form-floating">
+          <select name="categoryId" class="form-select" required>
+            {% for cat in categories %}
+              <option value="{{ cat._id }}" {% if cat._id == book.categoryId %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+          <label>Category</label>
+        </div>
+        <div class="form-floating">
+          <input type="number" name="totalCopies" min="0" class="form-control" value="{{ book.totalCopies }}" placeholder="Total Copies" required />
+          <label>Total Copies ({{ book.totalCopies - book.availableCopies }} currently issued)</label>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-oat-outline" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-cobalt">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Add Book Modal -->
+<div class="modal fade" id="addBookModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" action="{{ url_for('books.add_book_route') }}" class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title font-display fw-bold">Add New Book</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body d-flex flex-column gap-3">
+        <div class="form-floating">
+          <input type="text" name="title" class="form-control" placeholder="Title" required />
+          <label>Book Title</label>
+        </div>
+        <div class="form-floating">
+          <input type="text" name="author" class="form-control" placeholder="Author" required />
+          <label>Author Name</label>
+        </div>
+        <div class="form-floating">
+          <input type="text" name="ISBN" class="form-control" placeholder="ISBN" required />
+          <label>ISBN</label>
+        </div>
+        <div class="form-floating">
+          <select name="categoryId" class="form-select" required>
+            <option value="">Select category...</option>
+            {% for cat in categories %}
+              <option value="{{ cat._id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+          <label>Category</label>
+        </div>
+        <div class="form-floating">
+          <input type="number" name="totalCopies" min="1" value="3" class="form-control" placeholder="Copies" required />
+          <label>Total Copies</label>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-oat-outline" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-cobalt">Add to Catalog</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
